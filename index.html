@@ -131,6 +131,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:40px}
 <section id="A">
   <h2 class="sec">Section A — Multiple-Choice Questions</h2>
   <p class="sec-note">Pick an option. Right: it turns green. Wrong: it turns red and the correct option is highlighted. The explanation appears after you answer.</p>
+  <button type="button" class="show-answer" id="showAllAnswers" aria-expanded="false">Show All Answers</button>
   <h2 class="sub">A.1 — Core MCQs (Q1–Q36)</h2>
   <article class="q" id="q1" data-ans="B" data-text="The address is computed as base address + i × element size, which is one arithmetic step on contiguous memory"><div class="qhead"><span class="qn">Q1</span><div class="qbody"><p>Why is reading <code>arr[i]</code> O(1) for an array?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">The runtime performs a binary search over indices</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">The address is computed as base address + i × element size, which is one arithmetic step on contiguous memory</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">The index is hashed to a bucket</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Each element stores a pointer to its neighbour</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Array elements sit side by side in memory, so the runtime finds element <i>i</i> with one calculation: <code>base address + i × element size</code>. That is a fixed number of arithmetic steps whatever n is, so it is O(1). A is wrong because no search is done; C is wrong because no hashing is involved; D describes a linked list, which is exactly why linked lists need O(n) to reach an index.</p></div></div></article><article class="q" id="q2" data-ans="C" data-text="3"><div class="qhead"><span class="qn">Q2</span><div class="qbody"><p>Array <code>[10, 25, 3, 47, 12, 8, 33, 19]</code>. You delete the element at index 4 (value 12) and close the gap by shifting left. How many elements move?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">4</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">5</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">3</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">7</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Deleting index 4 (value 12) leaves a hole that must be closed by moving every later element one step left: 8, 33 and 19 move, which is 3 elements (general formula n − k − 1 = 8 − 4 − 1). Result: <code>[10,25,3,47,8,33,19]</code> with logical length 7. 4 and 5 miscount (they include the deleted element or the one before it); 7 would be the cost of deleting index 0. Cost is O(n) worst case.</p></div></div></article><article class="q" id="q3" data-ans="D" data-text="In &lt;code&gt;int[][]&lt;/code&gt; each row is an independent array object and may have a different length"><div class="qhead"><span class="qn">Q3</span><div class="qbody"><p>Which statement about C# multi-dimensional arrays is correct?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t"><code>int[,]</code> allows each row to have a different length</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t"><code>int[][]</code> stores all elements in one contiguous block</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t"><code>int[,]</code> and <code>int[][]</code> are the same type</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">In <code>int[][]</code> each row is an independent array object and may have a different length</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p><code>int[][]</code> is an array whose elements are themselves separate arrays, so rows can have different lengths (jagged). <code>int[,]</code> is one rectangular block in which every row has equal length, so A is false. B is false because jagged rows are separate objects scattered on the heap. C is false because they are different types with different syntax.</p></div></div></article><article class="q" id="q4" data-ans="C" data-text="O(n²)"><div class="qhead"><span class="qn">Q4</span><div class="qbody"><p>What is the total time cost of this loop (n = 100,000)?</p>
 <pre><code>string s = "";
@@ -1149,6 +1150,28 @@ for i ← 1..n-1: cur ← max(A[i], cur + A[i]); best ← max(best, cur)</code><
     nAns.textContent=a; nOk.textContent=c;
   }
 
+  function revealAnswer(q, visible){
+    if(q.dataset.done) return;
+    var fb=q.querySelector('.fb');
+    var showBtn=q.querySelector('button.show-answer');
+    var verdict=q.querySelector('.verdict');
+    if(visible){
+      q.querySelectorAll('button.opt').forEach(function(b){
+        if(b.dataset.k===q.dataset.ans) b.classList.add('correct');
+      });
+      verdict.className='verdict ok';
+      verdict.textContent='Correct answer: '+q.dataset.ans;
+      fb.hidden=false;
+      showBtn.textContent='Hide Answer';
+    }else{
+      fb.hidden=true;
+      showBtn.textContent='Show Answer';
+      verdict.textContent='';
+      verdict.className='verdict';
+      q.querySelectorAll('button.opt').forEach(function(b){b.classList.remove('correct');});
+    }
+  }
+
   qs.forEach(function(q){
     var showBtn=document.createElement('button');
     showBtn.type='button';
@@ -1157,34 +1180,9 @@ for i ← 1..n-1: cur ← max(A[i], cur + A[i]); best ← max(best, cur)</code><
     q.querySelector('ul.opts').insertAdjacentElement('afterend',showBtn);
 
     showBtn.addEventListener('click',function(){
-      var fb=q.querySelector('.fb');
-      var alreadyVisible=!fb.hidden;
-
-      if(q.dataset.done){
-        // Once attempted, keep the result and explanation visible.
-        return;
-      }
-
-      if(alreadyVisible){
-        fb.hidden=true;
-        showBtn.textContent='Show Answer';
-        var verdict=q.querySelector('.verdict');
-        verdict.textContent='';
-        verdict.className='verdict';
-        q.querySelectorAll('button.opt').forEach(function(b){
-          b.classList.remove('correct');
-        });
-      }else{
-        var right=q.dataset.ans;
-        q.querySelectorAll('button.opt').forEach(function(b){
-          if(b.dataset.k===right) b.classList.add('correct');
-        });
-        var v=q.querySelector('.verdict');
-        v.className='verdict ok';
-        v.textContent='Correct answer: '+right;
-        fb.hidden=false;
-        showBtn.textContent='Hide Answer';
-      }
+      if(q.dataset.done) return;
+      revealAnswer(q,q.querySelector('.fb').hidden);
+      updateShowAllButton();
     });
 
     q.addEventListener('click',function(e){
@@ -1210,6 +1208,18 @@ for i ← 1..n-1: cur ← max(A[i], cur + A[i]); best ← max(best, cur)</code><
     });
   });
 
+  var showAllBtn=document.getElementById('showAllAnswers');
+  function updateShowAllButton(){
+    var allVisible=qs.every(function(q){return q.dataset.done || !q.querySelector('.fb').hidden;});
+    showAllBtn.textContent=allVisible?'Hide All Answers':'Show All Answers';
+    showAllBtn.setAttribute('aria-expanded',String(allVisible));
+  }
+  showAllBtn.addEventListener('click',function(){
+    var shouldShow=showAllBtn.getAttribute('aria-expanded')!=='true';
+    qs.forEach(function(q){revealAnswer(q,shouldShow);});
+    updateShowAllButton();
+  });
+
   document.getElementById('reset').addEventListener('click',function(){
     qs.forEach(function(q){
       delete q.dataset.done; delete q.dataset.right;
@@ -1225,6 +1235,7 @@ for i ← 1..n-1: cur ← max(A[i], cur + A[i]); best ← max(best, cur)</code><
       verdict.className='verdict';
     });
     tally();
+    updateShowAllButton();
     window.scrollTo({top:document.getElementById('A').offsetTop-60});
   });
 })();
