@@ -73,6 +73,15 @@ button.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:#fff}
 .exp{font-size:15px;color:var(--ink)}
 .exp p{margin:0 0 8px}
 
+/* show answer */
+button.show-answer{
+  margin-top:12px;padding:7px 14px;border:1px solid var(--accent);
+  border-radius:7px;background:var(--accent-soft);color:var(--accent);
+  font:inherit;font-size:14px;font-weight:600;cursor:pointer
+}
+button.show-answer:hover{filter:brightness(.96)}
+button.show-answer:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
 /* coding + descriptive */
 article h3{margin:0 0 10px;font-size:18px;line-height:1.35}
 .stmt p{margin:0 0 8px}
@@ -1133,12 +1142,51 @@ for i ← 1..n-1: cur ← max(A[i], cur + A[i]); best ← max(best, cur)</code><
 (function(){
   var qs=[].slice.call(document.querySelectorAll('article.q'));
   var nAns=document.getElementById('nAns'), nOk=document.getElementById('nOk');
+
   function tally(){
     var a=0,c=0;
     qs.forEach(function(q){ if(q.dataset.done){a++; if(q.dataset.right==='1')c++;} });
     nAns.textContent=a; nOk.textContent=c;
   }
+
   qs.forEach(function(q){
+    var showBtn=document.createElement('button');
+    showBtn.type='button';
+    showBtn.className='show-answer';
+    showBtn.textContent='Show Answer';
+    q.querySelector('ul.opts').insertAdjacentElement('afterend',showBtn);
+
+    showBtn.addEventListener('click',function(){
+      var fb=q.querySelector('.fb');
+      var alreadyVisible=!fb.hidden;
+
+      if(q.dataset.done){
+        // Once attempted, keep the result and explanation visible.
+        return;
+      }
+
+      if(alreadyVisible){
+        fb.hidden=true;
+        showBtn.textContent='Show Answer';
+        var verdict=q.querySelector('.verdict');
+        verdict.textContent='';
+        verdict.className='verdict';
+        q.querySelectorAll('button.opt').forEach(function(b){
+          b.classList.remove('correct');
+        });
+      }else{
+        var right=q.dataset.ans;
+        q.querySelectorAll('button.opt').forEach(function(b){
+          if(b.dataset.k===right) b.classList.add('correct');
+        });
+        var v=q.querySelector('.verdict');
+        v.className='verdict ok';
+        v.textContent='Correct answer: '+right;
+        fb.hidden=false;
+        showBtn.textContent='Hide Answer';
+      }
+    });
+
     q.addEventListener('click',function(e){
       var btn=e.target.closest('button.opt');
       if(!btn||q.dataset.done) return;
@@ -1156,16 +1204,28 @@ for i ← 1..n-1: cur ← max(A[i], cur + A[i]); best ← max(best, cur)</code><
         v.className='verdict no'; v.textContent='✗ Wrong — correct answer: '+right;
       }
       q.querySelector('.fb').hidden=false;
+      showBtn.textContent='Answer Shown';
+      showBtn.disabled=true;
       tally();
     });
   });
+
   document.getElementById('reset').addEventListener('click',function(){
     qs.forEach(function(q){
       delete q.dataset.done; delete q.dataset.right;
-      q.querySelectorAll('button.opt').forEach(function(b){b.disabled=false;b.classList.remove('correct','wrong');});
+      q.querySelectorAll('button.opt').forEach(function(b){
+        b.disabled=false;b.classList.remove('correct','wrong');
+      });
       q.querySelector('.fb').hidden=true;
+      var showBtn=q.querySelector('button.show-answer');
+      showBtn.textContent='Show Answer';
+      showBtn.disabled=false;
+      var verdict=q.querySelector('.verdict');
+      verdict.textContent='';
+      verdict.className='verdict';
     });
-    tally(); window.scrollTo({top:document.getElementById('A').offsetTop-60});
+    tally();
+    window.scrollTo({top:document.getElementById('A').offsetTop-60});
   });
 })();
 </script>
